@@ -1,0 +1,6 @@
+.buildozer/
+__pycache__/
+*.pyc
+build.log
+sdk-list.txt
+bin/
