@@ -37,33 +37,6 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          mkdir -p "$ANDROID_HOME/tools/bin"
-          ln -sf "$(command -v sdkmanager)" \
-            "$ANDROID_HOME/tools/bin/sdkmanager"
-
-      - name: Configure Buildozer SDK
-        run: |
-          python - <<'PY'
-          import os
-          import re
-          from pathlib import Path
-
-          p = Path("buildozer.spec")
-          s = p.read_text()
-          setting = "android.sdk_path = " + os.environ["ANDROID_HOME"]
-
-          if re.search(r"(?m)^#?\s*android\.sdk_path\s*=.*$", s):
-              s = re.sub(
-                  r"(?m)^#?\s*android\.sdk_path\s*=.*$",
-                  setting,
-                  s
-              )
-          else:
-              s = s.replace("[app]", "[app]\n" + setting, 1)
-
-          p.write_text(s)
-          PY
-
       - name: Install dependencies
         run: |
           sudo apt-get update
