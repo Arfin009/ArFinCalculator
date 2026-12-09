@@ -109,7 +109,7 @@ fullscreen = 0
 
 # (int) Target Android API, should be as high as possible.
 android.api = 35
-
+android.sdk_path = /usr/local/lib/android/sdk
 # (int) Minimum API your APK / AAB will support.
 android.minapi = 24
 
