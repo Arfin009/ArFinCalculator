@@ -25,18 +25,57 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          ln -sf "$(command -v sdkmanager)" \
+            "$ANDROID_HOME/tools/bin/sdkmanager"
+
+      - name: Configure Buildozer SDK
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          p = Path("buildozer.spec")
+          s = p.read_text()
+          setting = "android.sdk_path = " + os.environ["ANDROID_HOME"]
+
+          if re.search(r"(?m)^#?\s*android\.sdk_path\s*=.*$", s):
+              s = re.sub(
+                  r"(?m)^#?\s*android\.sdk_path\s*=.*$",
+                  setting,
+                  s
+              )
+          else:
+              s = s.replace("[app]", "[app]\n" + setting, 1)
+
+          p.write_text(s)
+          PY
+
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             git zip unzip autoconf libtool pkg-config \
             zlib1g-dev libncurses5-dev libffi-dev \
-            libssl-dev cmake
+            libssl-dev cmake libltdl-dev
           python -m pip install --upgrade pip setuptools wheel
           pip install buildozer cython==0.29.37
 
       - name: Build APK
-        run: yes | buildozer -v android debug
+        run: buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
