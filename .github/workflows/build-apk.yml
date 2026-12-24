@@ -34,7 +34,8 @@ jobs:
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
-          - name: Fix SDK Manager Path
+
+      - name: Fix SDK Manager Path
         run: |
           mkdir -p "$ANDROID_HOME/tools/bin"
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
